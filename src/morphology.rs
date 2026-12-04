@@ -4,7 +4,7 @@
 
 use crate::archetypes::{Morphology, MorphRule};
 use crate::sound_change::{is_tone_mark, is_vowel};
-use rand::seq::SliceRandom;
+use rand::seq::IndexedRandom;
 
 pub struct MorphologyEngine {
     morphology: Morphology,
@@ -29,7 +29,7 @@ impl MorphologyEngine {
             }
         }
         let noun_class = if let Some(classes) = &self.morphology.noun_classes {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             classes.choose(&mut rng).cloned()
         } else {
             None

@@ -9,8 +9,8 @@ use crate::lexicon_structs::{Lexicon, LexiconEntry, Sense, Citation};
 use std::fs::File;
 use std::io::Write;
 use anyhow::{Context, Result};
-use rand::seq::SliceRandom;
-use rand::Rng;
+use rand::seq::IndexedRandom;
+use rand::RngExt;
 use std::collections::HashMap;
 
 /// Orchestrates word generation across the pipeline: root → morphology → sound change.
@@ -44,7 +44,7 @@ impl LexiconGenerator {
     /// Generate `size` lexicon entries by cycling through semantic domains and
     /// parts of speech, assigning each word in-universe citations and definitions.
     pub fn generate_core_lexicon(&mut self, size: usize) -> &Lexicon {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let domains = ["nature", "action", "object", "abstract", "body", "food", "tool", "emotion", "social", "time", "space"];
         let pos = ["noun", "verb", "adjective", "adverb"];
 
@@ -77,8 +77,8 @@ impl LexiconGenerator {
         ]);
 
         for _i in 0..size {
-            let syl_count = if rng.gen_bool(0.3) {
-                (self.syllables_per_word + rng.gen_range(0..=1)).max(1)
+            let syl_count = if rng.random_bool(0.3) {
+                (self.syllables_per_word + rng.random_range(0..=1)).max(1)
             } else {
                 self.syllables_per_word
             };
@@ -95,7 +95,7 @@ impl LexiconGenerator {
                 .unwrap_or(&default_defs)
                 .iter().map(|s| s.to_string()).collect();
 
-            let num_senses = rng.gen_range(1..=2.min(definitions.len()));
+            let num_senses = rng.random_range(1..=2.min(definitions.len()));
             let selected_defs: Vec<&String> = definitions.choose_multiple(&mut rng, num_senses).collect();
 
             let citation_sources = [

@@ -2,8 +2,8 @@
 //! evolve over time based on cultural and environmental markers.
 
 use crate::lexicon_structs::{Lexicon, LexiconEntry};
-use rand::Rng;
-use rand::seq::SliceRandom;
+use rand::RngExt;
+use rand::seq::IndexedRandom;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -65,11 +65,11 @@ impl SemanticDriftEngine {
     /// Returns a history map of which words changed and how.
     pub fn apply_to_lexicon(&self, lexicon: &mut Lexicon) -> HashMap<String, Vec<DriftRecord>> {
         let mut history: HashMap<String, Vec<DriftRecord>> = HashMap::new();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let words: Vec<String> = lexicon.0.keys().cloned().collect();
         for step in 0..self.config.time_steps {
             for word in &words {
-                if rng.gen_bool(self.config.drift_rate) {
+                if rng.random_bool(self.config.drift_rate) {
                     if let Some(entry) = lexicon.0.get_mut(word) {
                         if let Some(record) = self.drift_word(entry, step, &mut rng) {
                             history.entry(word.clone()).or_default().push(record);
@@ -84,9 +84,9 @@ impl SemanticDriftEngine {
     // ── Per-Word Engine ─────────────────────────────────────────────────────
 
     /// Apply a single drift event to one lexicon entry.
-    fn drift_word(&self, entry: &mut LexiconEntry, step: usize, rng: &mut impl Rng) -> Option<DriftRecord> {
+    fn drift_word(&self, entry: &mut LexiconEntry, step: usize, rng: &mut impl RngExt) -> Option<DriftRecord> {
         if entry.senses.is_empty() { return None; }
-        let sense_idx = rng.gen_range(0..entry.senses.len());
+        let sense_idx = rng.random_range(0..entry.senses.len());
         let original_def = entry.senses[sense_idx].definition.clone();
         let (drift_type, new_def, trigger) = self.pick_drift(&original_def, rng);
         entry.senses[sense_idx].definition = new_def.clone();
@@ -101,9 +101,9 @@ impl SemanticDriftEngine {
     }
 
     /// Pick a drift type probabilistically and generate a new definition.
-    fn pick_drift(&self, definition: &str, rng: &mut impl Rng) -> (DriftType, String, String) {
+    fn pick_drift(&self, definition: &str, rng: &mut impl RngExt) -> (DriftType, String, String) {
         let cultural_marker = self.config.cultural_markers.choose(rng).cloned().unwrap_or_else(|| "general_change".to_string());
-        let drift_type = match rng.gen_range(0..100) {
+        let drift_type = match rng.random_range(0..100) {
             0..=20 => DriftType::Broadening, 21..=35 => DriftType::Narrowing,
             36..=45 => DriftType::Amelioration, 46..=55 => DriftType::Pejoration,
             56..=70 => DriftType::Metaphor, 71..=85 => DriftType::Metonymy,
@@ -164,7 +164,7 @@ mod tests {
         let engine = SemanticDriftEngine::new(config);
         let mut entry = make_entry("test", "A test concept");
         let original = entry.senses[0].definition.clone();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let record = engine.drift_word(&mut entry, 0, &mut rng);
         assert!(record.is_some());
         assert_ne!(entry.senses[0].definition, original);

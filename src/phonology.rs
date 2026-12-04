@@ -3,8 +3,8 @@
 //! and optionally applies tone marking and vowel harmony.
 
 use crate::archetypes::Phonology;
-use rand::seq::SliceRandom;
-use rand::Rng;
+use rand::seq::IndexedRandom;
+use rand::RngExt;
 
 /// Vowels that count as front for harmony purposes (romanised input forms).
 const FRONT_VOWELS: [&str; 8] = ["i", "e", "y", "ä", "ö", "ü", "æ", "ø"];
@@ -35,7 +35,7 @@ impl PhonologyEngine {
     /// such as `(C)` is an optional segment, included with probability 0.5.
     /// Appends a tone superscript if the phonology is tonal.
     pub fn generate_syllable(&self) -> String {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut syllable = String::new();
         let mut in_optional = false;
         let mut optional_included = true;
@@ -44,7 +44,7 @@ impl PhonologyEngine {
             match char {
                 '(' => {
                     in_optional = true;
-                    optional_included = rng.gen_bool(0.5);
+                    optional_included = rng.random_bool(0.5);
                 }
                 ')' => in_optional = false,
                 _ if in_optional && !optional_included => {}
@@ -77,15 +77,15 @@ impl PhonologyEngine {
     /// Generate a tone superscript. 30% chance of a contour (two different tones)
     /// when enough tone levels exist; otherwise a level tone.
     fn generate_tone(&self, num_tones: u8) -> String {
-        let mut rng = rand::thread_rng();
-        if num_tones >= 3 && rng.gen_bool(0.3) {
-            let t1 = rng.gen_range(1..=num_tones);
-            let t2 = rng.gen_range(1..=num_tones);
+        let mut rng = rand::rng();
+        if num_tones >= 3 && rng.random_bool(0.3) {
+            let t1 = rng.random_range(1..=num_tones);
+            let t2 = rng.random_range(1..=num_tones);
             if t1 != t2 {
                 return format!("{}{}", Self::tone_to_superscript(t1), Self::tone_to_superscript(t2));
             }
         }
-        let level = rng.gen_range(1..=num_tones);
+        let level = rng.random_range(1..=num_tones);
         Self::tone_to_superscript(level).to_string()
     }
 
@@ -143,7 +143,7 @@ impl PhonologyEngine {
             None => return word.to_string(),
         };
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let result: String = word.chars()
             .map(|c| {
                 let s = c.to_string();

@@ -3,8 +3,8 @@
 //! Supports different script types and glyph aesthetics.
 
 use crate::archetypes::Phonology;
-use rand::Rng;
-use rand::seq::SliceRandom;
+use rand::RngExt;
+use rand::seq::IndexedRandom;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -90,7 +90,7 @@ impl OrthographyEngine {
     /// Returns a mapping of phoneme/glyph-key → Glyph.
     pub fn generate(&mut self, phonology: Phonology) -> HashMap<String, Glyph> {
         let mut mapping = HashMap::new();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         match self.script_type {
             ScriptType::Alphabet => {
@@ -198,7 +198,7 @@ impl OrthographyEngine {
 
     // ── Glyph Construction ──────────────────────────────────────────────────
 
-    fn generate_glyph(&self, phoneme: &str, category: &str, rng: &mut impl Rng) -> Glyph {
+    fn generate_glyph(&self, phoneme: &str, category: &str, rng: &mut impl RngExt) -> Glyph {
         let svg_path = match self.style {
             GlyphStyle::Angular => self.generate_angular_path(rng),
             GlyphStyle::Curved => self.generate_curved_path(rng),
@@ -213,7 +213,7 @@ impl OrthographyEngine {
         }
     }
 
-    fn generate_logogram(&self, concept: &str, rng: &mut impl Rng) -> Glyph {
+    fn generate_logogram(&self, concept: &str, rng: &mut impl RngExt) -> Glyph {
         let svg_path = match self.style {
             GlyphStyle::Angular => self.generate_complex_angular(rng),
             GlyphStyle::Curved => self.generate_complex_curved(rng),
@@ -232,27 +232,27 @@ impl OrthographyEngine {
     // These produce random paths in each style. The results are not meaningful
     // glyphs — they exist to give each generated script a distinct visual character.
 
-    fn generate_angular_path(&self, rng: &mut impl Rng) -> String {
-        let x1 = rng.gen_range(0..20);
-        let y1 = rng.gen_range(0..30);
-        let x2 = rng.gen_range(10..30);
-        let y2 = rng.gen_range(0..30);
-        let x3 = rng.gen_range(5..25);
-        let y3 = rng.gen_range(5..30);
+    fn generate_angular_path(&self, rng: &mut impl RngExt) -> String {
+        let x1 = rng.random_range(0..20);
+        let y1 = rng.random_range(0..30);
+        let x2 = rng.random_range(10..30);
+        let y2 = rng.random_range(0..30);
+        let x3 = rng.random_range(5..25);
+        let y3 = rng.random_range(5..30);
         format!("M{},{} L{},{} L{},{} Z", x1, y1, x2, y2, x3, y3)
     }
 
-    fn generate_curved_path(&self, rng: &mut impl Rng) -> String {
-        let x1 = rng.gen_range(0..15);
-        let y1 = rng.gen_range(5..25);
-        let cx1 = rng.gen_range(5..25);
-        let cy1 = rng.gen_range(0..30);
-        let x2 = rng.gen_range(10..30);
-        let y2 = rng.gen_range(5..25);
+    fn generate_curved_path(&self, rng: &mut impl RngExt) -> String {
+        let x1 = rng.random_range(0..15);
+        let y1 = rng.random_range(5..25);
+        let cx1 = rng.random_range(5..25);
+        let cy1 = rng.random_range(0..30);
+        let x2 = rng.random_range(10..30);
+        let y2 = rng.random_range(5..25);
         format!("M{},{} Q{},{},{},{}", x1, y1, cx1, cy1, x2, y2)
     }
 
-    fn generate_minimal_path(&self, rng: &mut impl Rng) -> String {
+    fn generate_minimal_path(&self, rng: &mut impl RngExt) -> String {
         let shapes = [
             format!("M5,15 L25,15"),
             format!("M15,5 L15,25"),
@@ -263,23 +263,23 @@ impl OrthographyEngine {
         shapes.choose(rng).unwrap().clone()
     }
 
-    fn generate_ornate_path(&self, rng: &mut impl Rng) -> String {
+    fn generate_ornate_path(&self, rng: &mut impl RngExt) -> String {
         let mut path = String::new();
-        let segments = rng.gen_range(3..=6);
+        let segments = rng.random_range(3..=6);
         let mut x = 5.0_f64;
         let mut y = 15.0_f64;
         path.push_str(&format!("M{:.0},{:.0}", x, y));
         for _ in 0..segments {
-            let cx = x + rng.gen_range(2.0..10.0);
-            let cy = y + rng.gen_range(-10.0..10.0);
-            x += rng.gen_range(3.0..8.0);
-            y = 5.0 + rng.gen_range(0.0..20.0);
+            let cx = x + rng.random_range(2.0..10.0);
+            let cy = y + rng.random_range(-10.0..10.0);
+            x += rng.random_range(3.0..8.0);
+            y = 5.0 + rng.random_range(0.0..20.0);
             path.push_str(&format!(" Q{:.1},{:.1} {:.1},{:.1}", cx, cy, x, y));
         }
         path
     }
 
-    fn generate_diacritic_path(&self, rng: &mut impl Rng) -> String {
+    fn generate_diacritic_path(&self, rng: &mut impl RngExt) -> String {
         let marks = [
             "M5,5 L15,0 L25,5".to_string(),
             "M10,0 L20,0".to_string(),
@@ -289,44 +289,44 @@ impl OrthographyEngine {
         marks.choose(rng).unwrap().clone()
     }
 
-    fn generate_abugida_path(&self, rng: &mut impl Rng) -> String {
-        let base_x = rng.gen_range(0..15);
-        let base_y = rng.gen_range(5..20);
-        let mark_x = rng.gen_range(8..22);
-        let mark_y = rng.gen_range(0..10);
+    fn generate_abugida_path(&self, rng: &mut impl RngExt) -> String {
+        let base_x = rng.random_range(0..15);
+        let base_y = rng.random_range(5..20);
+        let mark_x = rng.random_range(8..22);
+        let mark_y = rng.random_range(0..10);
         format!("M{},{} L{},{} M{},{} L{},{}",
             base_x, base_y, base_x + 10, base_y + 8,
             mark_x, mark_y, mark_x + 5, mark_y + 5)
     }
 
-    fn generate_complex_angular(&self, rng: &mut impl Rng) -> String {
+    fn generate_complex_angular(&self, rng: &mut impl RngExt) -> String {
         let mut path = String::new();
-        let n = rng.gen_range(4..=8);
-        let mut x = rng.gen_range(2..8);
-        let mut y = rng.gen_range(5..20);
+        let n = rng.random_range(4..=8);
+        let mut x = rng.random_range(2..8);
+        let mut y = rng.random_range(5..20);
         path.push_str(&format!("M{},{}", x, y));
         for _ in 0..n {
-            x += rng.gen_range(2..8);
-            y = rng.gen_range(2..28);
+            x += rng.random_range(2..8);
+            y = rng.random_range(2..28);
             path.push_str(&format!(" L{},{}", x, y));
         }
         path.push_str(" Z");
         path
     }
 
-    fn generate_complex_curved(&self, rng: &mut impl Rng) -> String {
+    fn generate_complex_curved(&self, rng: &mut impl RngExt) -> String {
         let mut path = String::new();
-        let n = rng.gen_range(3..=5);
+        let n = rng.random_range(3..=5);
         let mut x = 5.0_f64;
         let mut y = 15.0_f64;
         path.push_str(&format!("M{:.0},{:.0}", x, y));
         for _ in 0..n {
-            let cx1 = x + rng.gen_range(2.0..8.0);
-            let cy1 = y + rng.gen_range(-8.0..8.0);
-            let cx2 = x + rng.gen_range(5.0..15.0);
-            let cy2 = y + rng.gen_range(-6.0..6.0);
-            x += rng.gen_range(4.0..12.0);
-            y = 5.0 + rng.gen_range(0.0..18.0);
+            let cx1 = x + rng.random_range(2.0..8.0);
+            let cy1 = y + rng.random_range(-8.0..8.0);
+            let cx2 = x + rng.random_range(5.0..15.0);
+            let cy2 = y + rng.random_range(-6.0..6.0);
+            x += rng.random_range(4.0..12.0);
+            y = 5.0 + rng.random_range(0.0..18.0);
             path.push_str(&format!(" C{:.1},{:.1} {:.1},{:.1} {:.1},{:.1}", cx1, cy1, cx2, cy2, x, y));
         }
         path

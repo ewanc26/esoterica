@@ -184,8 +184,6 @@ impl OrthographyEngine {
         mapping
     }
 
-    // ── Pattern Generation ──────────────────────────────────────────────────
-
     fn generate_syllable_patterns(&self, phonology: &Phonology) -> Vec<String> {
         let mut patterns = Vec::new();
         for c in &phonology.consonants {
@@ -195,8 +193,6 @@ impl OrthographyEngine {
         }
         patterns
     }
-
-    // ── Glyph Construction ──────────────────────────────────────────────────
 
     fn generate_glyph(&self, phoneme: &str, category: &str, rng: &mut impl RngExt) -> Glyph {
         let svg_path = match self.style {
@@ -228,7 +224,6 @@ impl OrthographyEngine {
         }
     }
 
-    // ── SVG Path Generators ─────────────────────────────────────────────────
     // These produce random paths in each style. The results are not meaningful
     // glyphs — they exist to give each generated script a distinct visual character.
 

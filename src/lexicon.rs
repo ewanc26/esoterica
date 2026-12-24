@@ -39,8 +39,6 @@ impl LexiconGenerator {
         self
     }
 
-    // ── Lexicon Generation ──────────────────────────────────────────────────
-
     /// Generate `size` lexicon entries by cycling through semantic domains and
     /// parts of speech, assigning each word in-universe citations and definitions.
     pub fn generate_core_lexicon(&mut self, size: usize) -> &Lexicon {
@@ -136,8 +134,6 @@ impl LexiconGenerator {
         }
         &self.lexicon
     }
-
-    // ── Serialisation ───────────────────────────────────────────────────────
 
     /// Serialise the lexicon to a JSON file.
     pub fn save_to_file(&self, filename: &str) -> Result<()> {

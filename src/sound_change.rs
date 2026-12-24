@@ -17,8 +17,6 @@ use nom::{
     Parser,
 };
 
-// ── FormalRule (Parsed Sound Change) ─────────────────────────────────────
-
 /// A sound change parsed from formal notation, either unconditional or contextual.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FormalRule {
@@ -122,8 +120,6 @@ fn right_ok(segments: &[char], at: usize, ctx: Option<&str>) -> bool {
     }
 }
 
-// ── Helper Predicates ────────────────────────────────────────────────────
-
 /// Superscript digits used for lexical tone marks (¹²³⁴⁵ and related).
 pub fn is_tone_mark(c: char) -> bool {
     matches!(c, '\u{00b9}' | '\u{00b2}' | '\u{00b3}' | '\u{2070}'..='\u{209f}')
@@ -138,8 +134,6 @@ pub fn is_vowel(c: char) -> bool {
         | '\u{00eb}' | '\u{0264}' | '\u{0250}' | '\u{028c}')          // ë ɤ ɐ ʌ
 }
 fn is_consonant(c: char) -> bool { c.is_alphabetic() && !is_vowel(c) }
-
-// ── Nom Parsers ──────────────────────────────────────────────────────────
 
 /// Parse one alphabetic/IPA segment (e.g. "p", "sh", "ŋ").
 fn parse_segment(input: &str) -> IResult<&str, String> {
@@ -176,8 +170,6 @@ fn parse_formal_rule(input: &str) -> IResult<&str, FormalRule> {
     };
     Ok((input, rule))
 }
-
-// ── SoundChangeEngine ────────────────────────────────────────────────────
 
 /// Combined engine that applies legacy TOML rules and parsed formal rules in sequence.
 pub struct SoundChangeEngine { rules: Vec<SoundChange>, formal_rules: Vec<FormalRule> }

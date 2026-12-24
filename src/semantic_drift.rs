@@ -59,8 +59,6 @@ pub struct SemanticDriftEngine { config: DriftConfig }
 impl SemanticDriftEngine {
     pub fn new(config: DriftConfig) -> Self { Self { config } }
 
-    // ── Core API ───────────────────────────────────────────────────────────
-
     /// Apply semantic drift to every word in the lexicon across `time_steps` iterations.
     /// Returns a history map of which words changed and how.
     pub fn apply_to_lexicon(&self, lexicon: &mut Lexicon) -> HashMap<String, Vec<DriftRecord>> {
@@ -80,8 +78,6 @@ impl SemanticDriftEngine {
         }
         history
     }
-
-    // ── Per-Word Engine ─────────────────────────────────────────────────────
 
     /// Apply a single drift event to one lexicon entry.
     fn drift_word(&self, entry: &mut LexiconEntry, step: usize, rng: &mut impl RngExt) -> Option<DriftRecord> {

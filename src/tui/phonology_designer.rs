@@ -48,8 +48,6 @@ const FULL_VOWELS: &[&str] = &["a", "e", "i", "o", "u"];
 #[derive(PartialEq, Clone, Copy, Debug)]
 enum DesignerTab { Consonants, Vowels, Presets }
 
-// ── Phonology Designer ──────────────────────────────────────────────────
-
 pub struct PhonologyDesigner {
     /// True while the designer screen is open.
     pub active: bool,
@@ -96,8 +94,6 @@ impl PhonologyDesigner {
     pub fn take_confirmed(&mut self) -> bool {
         std::mem::take(&mut self.confirmed)
     }
-
-    // ── Key Handling ────────────────────────────────────────────────────────
 
     /// Handle a key while the designer is open. Returns true if the key was used.
     pub fn handle_key(&mut self, key: KeyCode) -> bool {
@@ -231,8 +227,6 @@ impl PhonologyDesigner {
             vowel_harmony: Some(self.vowel_harmony),
         }
     }
-
-    // ── Rendering ──────────────────────────────────────────────────────────
 
     pub fn render(&self, f: &mut Frame, area: Rect) {
         let outer = Block::default()

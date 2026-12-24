@@ -132,8 +132,6 @@ impl Syntax {
     }
 }
 
-// ── TOML Registry Loaders ────────────────────────────────────────────────
-
 /// Load the phonology catalogue at compile time: the curated inventories in
 /// data/phonologies.toml, plus the generated Glottolog representatives in
 /// data/phonologies_glottolog.toml. Generated keys end in a Glottolog code, so the

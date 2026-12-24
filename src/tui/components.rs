@@ -30,8 +30,6 @@ pub struct Selection {
     pub sound_changes: Vec<String>,
 }
 
-// ── Config Selection Panel ──────────────────────────────────────────────
-
 /// Four-column config browser: phonology, morphology, syntax, sound changes.
 /// Tab moves between columns, Up/Down navigates, and Space toggles sound-change sets.
 pub struct ConfigComponent {
@@ -180,8 +178,6 @@ impl ConfigComponent {
         f.render_stateful_widget(scrollbar, area.inner(ratatui::layout::Margin { vertical: 1, horizontal: 0 }), &mut scrollbar_state);
     }
 }
-
-// ── Help Overlay ────────────────────────────────────────────────────────
 
 pub const HELP_TEXT: &str = "\
 Configure

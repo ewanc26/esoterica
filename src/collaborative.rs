@@ -54,8 +54,6 @@ impl CollaborativeSession {
         }
     }
 
-    // ── Local Operations ────────────────────────────────────────────────────
-
     /// Record a local add/update to a word.
     pub fn local_add(&mut self, entry: crate::lexicon_structs::LexiconEntry) {
         let headword = entry.headword.clone();
@@ -74,8 +72,6 @@ impl CollaborativeSession {
         self.pending_changes.push(change);
     }
 
-    // ── Remote Merging ─────────────────────────────────────────────────────
-
     /// Record a local deletion.
     pub fn local_delete(&mut self, headword: &str) {
         let change = LexiconChange {
@@ -93,12 +89,10 @@ impl CollaborativeSession {
     /// Merge an incoming remote change from another collaborator.
     /// Returns true if the change was applied, false if it was already seen.
     pub fn merge_remote(&mut self, change: LexiconChange) -> bool {
-        // Skip own changes
         if change.author == self.author_did {
             return false;
         }
 
-        // Check if we've already seen this change
         if self.change_log.iter().any(|c| {
             c.author == change.author
                 && c.headword == change.headword
@@ -121,8 +115,6 @@ impl CollaborativeSession {
         self.change_log.push(change);
         true
     }
-
-    // ── Pending Changes & Conflict Detection ───────────────────────────────
 
     /// Get pending changes that should be published to ATProto.
     pub fn pending_changes(&self) -> &[LexiconChange] {

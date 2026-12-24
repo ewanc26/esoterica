@@ -30,8 +30,6 @@ impl SyntaxEngine {
         let obj = if words.len() > 2 { self.inflect(&words[2], &acc) } else { String::new() };
         let modifiers: Vec<String> = words.iter().skip(3).cloned().collect();
 
-        // ── Word Order Dispatch ──────────────────────────────────────────────
-
         let sentence = match self.syntax.word_order.as_str() {
             "SOV" => {
                 let mut parts = vec![subj, obj, verb];
@@ -66,7 +64,6 @@ impl SyntaxEngine {
             }
         };
 
-        // Capitalise first letter and append period
         let mut chars: Vec<char> = sentence.chars().collect();
         if let Some(first) = chars.first_mut() {
             *first = first.to_uppercase().next().unwrap_or(*first);

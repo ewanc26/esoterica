@@ -16,8 +16,6 @@ pub mod orthography;
 pub mod collaborative;
 pub mod pipeline;
 
-// ── Feature-Gated Modules ────────────────────────────────────────────────
-
 #[cfg(feature = "cli")]
 pub mod args;
 #[cfg(feature = "cli")]

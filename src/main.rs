@@ -18,8 +18,6 @@ async fn main() -> EyreResult<()> {
 
     let args = Args::parse_args();
 
-    // ── Support ─────────────────────────────────────────────────────────────
-
     if args.support {
         println!("Support Esoterica development:");
         println!("  Ko-fi: https://ko-fi.com/ewancroft");
@@ -27,14 +25,10 @@ async fn main() -> EyreResult<()> {
         return Ok(());
     }
 
-    // ── Interactive Mode ────────────────────────────────────────────────────
-
     if args.interactive {
         esoterica::tui::run_tui(args)?;
         return Ok(());
     }
-
-    // ── Resolve Configuration ───────────────────────────────────────────────
 
     let registries = match &args.data_dir {
         Some(dir) => esoterica::pipeline::Registries::builtin()
@@ -53,12 +47,8 @@ async fn main() -> EyreResult<()> {
     spec.lexicon_size = args.lexicon_size.unwrap_or(100);
     spec.syllables = args.syllables.unwrap_or(2);
 
-    // ── Generation ──────────────────────────────────────────────────────────
-
     let generated = spec.generate().map_err(|e| color_eyre::eyre::eyre!(e))?;
     let mut lexicon = generated.lexicon;
-
-    // ── Semantic Drift ──────────────────────────────────────────────────────
 
     if let Some(ref drift_steps) = args.drift_steps {
         let drift_config = semantic_drift::DriftConfig {
@@ -70,8 +60,6 @@ async fn main() -> EyreResult<()> {
         let history = engine.apply_to_lexicon(&mut lexicon);
         println!("Applied semantic drift over {} steps ({} words affected)", drift_steps, history.len());
     }
-
-    // ── Orthography ─────────────────────────────────────────────────────────
 
     if args.generate_orthography {
         let script = orthography::ScriptType::parse(args.script_type.as_deref().unwrap_or("alphabet"))
@@ -89,14 +77,10 @@ async fn main() -> EyreResult<()> {
         println!("Orthography saved to: {}", ortho_path.display());
     }
 
-    // ── Output ──────────────────────────────────────────────────────────────
-
     if let Some(ref output) = args.output {
         save_lexicon(&lexicon, output)?;
         println!("Lexicon saved to: {:?}", output);
     }
-
-    // ── ATProto Publication ─────────────────────────────────────────────────
 
     if let (Some(title), Ok(handle), Ok(pass)) = (
         args.publish_title,
@@ -118,8 +102,6 @@ async fn main() -> EyreResult<()> {
     println!("Example sentence: {}", generated.example_sentence);
     Ok(())
 }
-
-// ── Helpers ────────────────────────────────────────────────────────────────
 
 /// Derive the orthography output path from the lexicon output path.
 fn make_ortho_path(output: Option<&PathBuf>) -> PathBuf {

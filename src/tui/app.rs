@@ -119,8 +119,6 @@ impl App {
         }
     }
 
-    // ── Lexicon ─────────────────────────────────────────────────────────────
-
     fn lexicon_len(&self) -> usize {
         self.generated.as_ref().map_or(0, |g| g.lexicon.0.len())
     }
@@ -145,8 +143,6 @@ impl App {
         self.show_lexicon = true;
         self.lexicon_scroll = 0;
     }
-
-    // ── Generation ──────────────────────────────────────────────────────────
 
     /// Generate a lexicon from the current selections. Invalid configurations are
     /// reported in the status line rather than generated.
@@ -190,8 +186,6 @@ impl App {
         self.lexicon_scroll = 0;
         self.status = "Generated. l to browse, s to save.".to_string();
     }
-
-    // ── Save ────────────────────────────────────────────────────────────────
 
     /// Write the lexicon to a new file in the output directory. Existing files are never overwritten.
     pub fn save_lexicon(&mut self) {

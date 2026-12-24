@@ -72,8 +72,6 @@ impl PhonologyEngine {
         syllable
     }
 
-    // ── Tone Generation ──────────────────────────────────────────────────────
-
     /// Generate a tone superscript. 30% chance of a contour (two different tones)
     /// when enough tone levels exist; otherwise a level tone.
     fn generate_tone(&self, num_tones: u8) -> String {
@@ -99,8 +97,6 @@ impl PhonologyEngine {
         }
     }
 
-    // ── Word Generation ─────────────────────────────────────────────────────
-
     /// Generate a word from `num_syllables` syllables, with optional vowel harmony.
     pub fn generate_word(&self, num_syllables: usize) -> String {
         let word: String = (0..num_syllables).map(|_| self.generate_syllable()).collect();
@@ -110,8 +106,6 @@ impl PhonologyEngine {
             word
         }
     }
-
-    // ── Vowel Harmony ────────────────────────────────────────────────────────
 
     /// Force all vowels in a word to match the front/back class of the first vowel.
     /// This is a rough heuristic — real vowel harmony systems (Finnish, Hungarian)
